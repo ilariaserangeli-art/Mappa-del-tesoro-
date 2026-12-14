@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mappa del Tesoro</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=Pirata+One&display=swap">
+<style>
+/* VOICE: da pirati, scherzoso, frasi brevi in italiano.
+   IDEA: il diario di bordo di chi ricompone una mappa strappata.
+   PICTURE: la griglia 2x3 della mappa, pezzi rivelati sulla pergamena scura.
+   COLOUR and TYPE: legno scuro, pergamena, rosso ceralacca; Pirata One + IM Fell English.
+   LAYOUT: colonna unica da telefono, max 520px. */
+:root{color-scheme:dark;--bg:#2a1a0e;--wood:#3b2614;--parch:#ecd9a8;--ink:#f3e6c4;--dim:#cbb489;--red:#b3261e}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 'IM Fell English',Georgia,serif;overflow-x:clip;background-image:repeating-linear-gradient(90deg,rgba(0,0,0,.18) 0 2px,transparent 2px 46px),radial-gradient(circle at 50% 0,#4a301a,#2a1a0e 70%)}
+.wrap{max-width:520px;margin:0 auto;padding:22px 14px 48px}
+h1{font-family:'Pirata One',serif;font-weight:400;font-size:clamp(40px,11vw,54px);line-height:1;margin:0;text-align:center;color:var(--parch);text-shadow:0 2px 0 #000}
+.sub{text-align:center;color:var(--dim);font-style:italic;margin:6px 0 18px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main class="wrap">
+<h1>Mappa del Tesoro</h1>
+<p class="sub" id="sub">Sei frammenti sono nascosti sul piano. Ogni QR che trovi rivela il pezzo successivo.</p>
+
+<style>
+.board{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;padding:5px;background:#1a0f07;border:3px solid #5a3a1c;border-radius:4px;box-shadow:0 14px 36px rgba(0,0,0,.6);transition:gap .8s,padding .8s}
+.board.done{gap:0;padding:0}
+.t{aspect-ratio:650/612.7;background-color:#24160b;background-image:url(mappa.jpg);background-size:200% 300%;background-repeat:no-repeat;position:relative}
+.t.miss{background-image:repeating-linear-gradient(135deg,#24160b 0 12px,#2c1b0d 12px 24px)}
+.t.miss span{position:absolute;inset:0;display:grid;place-items:center;font-family:'Pirata One',serif;font-size:46px;color:#6b4a28}
+.t.new{animation:pop .9s cubic-bezier(.2,.9,.3,1.3)}
+@keyframes pop{from{opacity:0;transform:scale(.6) rotate(-8deg)}}
+.prog{display:flex;justify-content:space-between;align-items:center;margin:14px 2px 0;color:var(--dim)}
+.prog b{font-family:'Pirata One',serif;font-weight:400;font-size:26px;color:var(--parch)}
+</style>
+<section aria-label="Frammenti della mappa"><div class="board" id="board"></div>
+<div class="prog"><span>Frammenti trovati</span><b id="cnt">0 / 6</b></div></section>
+
+<style>
+.act{margin-top:18px}
+.scan{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:62px;border:0;border-radius:10px;background:var(--red);color:#fff6e0;font:400 28px 'Pirata One',serif;cursor:pointer;box-shadow:0 4px 0 #6d140f}
+.scan:active{transform:translateY(2px);box-shadow:0 2px 0 #6d140f}
+.scan:focus-visible,.foot button:focus-visible,.man input:focus-visible,.man button:focus-visible{outline:3px solid var(--parch);outline-offset:3px}
+.scan svg{width:30px;height:30px}
+#msg{min-height:1.5em;margin:12px 2px 0;font-size:19px;text-align:center}
+#msg.ok{color:#ffe08a}#msg.no{color:#ff9b8f}
+details{margin-top:16px;color:var(--dim)}summary{cursor:pointer;min-height:44px;display:flex;align-items:center}
+.man{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}
+.man input{flex:1;min-width:150px;font:16px Georgia,serif;min-height:46px;padding:0 12px;border-radius:8px;border:2px solid #6b4a28;background:#1a0f07;color:var(--ink);text-transform:uppercase}
+.man button{min-height:46px;padding:0 16px;border-radius:8px;border:2px solid var(--parch);background:transparent;color:var(--parch);font:16px Georgia,serif;cursor:pointer}
+</style>
+<section class="act" id="act">
+<input type="file" id="cam" accept="image/*" capture="environment" hidden>
+<button class="scan" id="scanBtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 7V4h3M21 7V4h-3M3 17v3h3M21 17v3h-3"/><rect x="7" y="7" width="4" height="4"/><rect x="13" y="13" width="4" height="4"/><path d="M13 7h4v4M7 13h4v4"/></svg>Scansiona un QR</button>
+<p id="msg" aria-live="polite"></p>
+<details><summary>La fotocamera non legge il QR?</summary>
+<p>Scrivi la parola stampata sotto il QR.</p>
+<form class="man" id="man"><input id="code" autocomplete="off" autocapitalize="characters" placeholder="Es. ANCORA-7K" aria-label="Codice scritto sotto il QR"><button type="submit">Sblocca</button></form>
+</details>
+</section>
+
+<style>
+#fine{display:none;margin-top:20px;background:var(--parch);color:#2a1a0e;padding:18px 20px;border-radius:4px;transform:rotate(-1deg);box-shadow:0 10px 26px rgba(0,0,0,.5)}
+#fine h2{font-family:'Pirata One',serif;font-weight:400;font-size:34px;line-height:1.05;margin:0 0 6px;color:var(--red)}
+#fine p{margin:0;font-size:19px}
+.foot{margin-top:40px;display:flex;gap:10px;flex-wrap:wrap}
+.foot button{min-height:44px;padding:0 16px;border-radius:22px;border:2px solid #6b4a28;background:transparent;color:var(--dim);font:15px Georgia,serif;cursor:pointer}
+.foot button.danger{border-color:var(--red);background:var(--red);color:#fff}
+</style>
+<section id="fine" aria-live="polite"><h2>La mappa è completa!</h2><p>Segui il sentiero rosso fino alla X: il tesoro ti aspetta.</p></section>
+
+<style>
+#live{position:fixed;inset:0;z-index:9;background:#000;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:16px}
+#live.on{display:flex}
+#live video{width:min(92vw,480px);aspect-ratio:1;object-fit:cover;border-radius:12px;border:3px solid var(--parch)}
+#live p{margin:0;color:var(--parch);text-align:center}
+#live .row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+#live button{min-height:48px;padding:0 18px;border-radius:24px;border:2px solid var(--parch);background:transparent;color:var(--parch);font:17px Georgia,serif;cursor:pointer}
+</style>
+<div id="live" role="dialog" aria-label="Fotocamera"><video id="vid" playsinline muted></video><p>Inquadra il QR del frammento</p>
+<div class="row"><button id="photo" type="button">Scatta una foto invece</button><button id="close" type="button">Chiudi</button></div></div>
+<footer class="foot"><button id="rst" type="button">Ricomincia</button><button id="rstOk" class="danger" type="button" hidden>Sì, cancella i frammenti</button></footer>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
+<script>
+{
+const CODES = ['ANCORA-7K','BUSSOLA-2R','DOBLONE-9M','KRAKEN-4A','TIMONE-5Z','VELA-8Q'];
+const POS = [[0,0],[100,0],[0,50],[100,50],[0,100],[100,100]];
+const K = 'mappaPirata.v1';
+let mem = [];
+const load = () => { try { const v = JSON.parse(localStorage.getItem(K) || '[]'); return Array.isArray(v) ? v.filter(c => CODES.includes(c)) : []; } catch (e) { return mem; } };
+const save = a => { mem = a; try { localStorage.setItem(K, JSON.stringify(a)); } catch (e) {} };
+const $ = id => document.getElementById(id);
+const say = (t, cls) => { $('msg').textContent = t; $('msg').className = cls || ''; };
+
+function render(fresh) {
+  const f = load(), n = f.length, done = n === 6;
+  $('board').innerHTML = POS.map((p, i) => i < n
+    ? `<div class="t${i === fresh ? ' new' : ''}" style="background-position:${p[0]}% ${p[1]}%" role="img" aria-label="Frammento ${i + 1}"></div>`
+    : `<div class="t miss"><span>?</span></div>`).join('');
+  $('board').classList.toggle('done', done);
+  $('cnt').textContent = `${n} / 6`;
+  $('act').style.display = done ? 'none' : '';
+  $('fine').style.display = done ? 'block' : 'none';
+  $('sub').textContent = done ? 'Tutti i frammenti sono al loro posto.' : 'Sei frammenti sono nascosti sul piano. Ogni QR che trovi rivela il pezzo successivo.';
+}
+
+function unlock(raw) {
+  const txt = String(raw || '').trim().toUpperCase().replace(/^MAPPA:/, '');
+  const code = CODES.find(c => c === txt);
+  if (!code) { say('Questo non è un QR della mappa. Cerca ancora, mozzo!', 'no'); return; }
+  const f = load();
+  if (f.includes(code)) { say('Questo QR l\'hai già usato. Trovane un altro!', 'no'); return; }
+  f.push(code); save(f);
+  render(f.length - 1);
+  const left = 6 - f.length;
+  say(left ? `Nuovo frammento! Ne mancano ${left}.` : 'Era l\'ultimo frammento!', 'ok');
+  if (!left) setTimeout(() => $('fine').scrollIntoView({behavior: 'smooth', block: 'center'}), 700);
+}
+
+function decodeFile(file) {
+  if (!file) return;
+  if (typeof jsQR !== 'function') { say('Il lettore non si è caricato. Ricarica la pagina o scrivi la parola sotto il QR.', 'no'); return; }
+  say('Leggo il QR…');
+  const url = URL.createObjectURL(file);
+  const img = new Image();
+  img.onload = () => {
+    let found = null;
+    for (const max of [1000, 1600, 700]) {
+      const s = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight));
+      const w = Math.round(img.naturalWidth * s), h = Math.round(img.naturalHeight * s);
+      const c = document.createElement('canvas'); c.width = w; c.height = h;
+      const x = c.getContext('2d', {willReadFrequently: true}); x.drawImage(img, 0, 0, w, h);
+      const r = jsQR(x.getImageData(0, 0, w, h).data, w, h, {inversionAttempts: 'attemptBoth'});
+      if (r && r.data) { found = r.data; break; }
+    }
+    URL.revokeObjectURL(url);
+    if (found) unlock(found);
+    else say('Non riesco a leggerlo. Riprova più vicino, con il QR intero e ben illuminato.', 'no');
+  };
+  img.onerror = () => { URL.revokeObjectURL(url); say('Non riesco ad aprire la foto. Riprova.', 'no'); };
+  img.src = url;
+}
+
+let stream = null, raf = 0;
+const cv = document.createElement('canvas'), cx = cv.getContext('2d', {willReadFrequently: true});
+function stopLive() { cancelAnimationFrame(raf); if (stream) stream.getTracks().forEach(t => t.stop()); stream = null; $('live').classList.remove('on'); }
+function tick() {
+  const v = $('vid');
+  if (v.readyState >= 2 && typeof jsQR === 'function') {
+    const s = Math.min(1, 640 / Math.max(v.videoWidth, v.videoHeight));
+    cv.width = Math.round(v.videoWidth * s); cv.height = Math.round(v.videoHeight * s);
+    cx.drawImage(v, 0, 0, cv.width, cv.height);
+    const r = jsQR(cx.getImageData(0, 0, cv.width, cv.height).data, cv.width, cv.height, {inversionAttempts: 'dontInvert'});
+    if (r && r.data) { stopLive(); unlock(r.data); return; }
+  }
+  raf = requestAnimationFrame(tick);
+}
+async function startLive() {
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { $('cam').value = ''; $('cam').click(); return; }
+  $('live').classList.add('on'); say('');
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({video: {facingMode: 'environment'}, audio: false});
+    const v = $('vid'); v.srcObject = stream; await v.play(); tick();
+  } catch (e) {
+    stopLive(); say('Fotocamera non disponibile: premi di nuovo e scatta una foto al QR.', 'no');
+    liveBroken = true;
+  }
+}
+let liveBroken = false;
+$('scanBtn').addEventListener('click', () => { if (liveBroken) { $('cam').value = ''; $('cam').click(); } else startLive(); });
+$('photo').addEventListener('click', () => { stopLive(); $('cam').value = ''; $('cam').click(); });
+$('close').addEventListener('click', stopLive);
+$('cam').addEventListener('change', e => decodeFile(e.target.files[0]));
+$('man').addEventListener('submit', e => { e.preventDefault(); unlock($('code').value); $('code').value = ''; });
+$('rst').addEventListener('click', () => { $('rst').hidden = true; $('rstOk').hidden = false; });
+$('rstOk').addEventListener('click', () => { save([]); $('rstOk').hidden = true; $('rst').hidden = false; say(''); render(-1); });
+render(-1);
+}
+</script>
+</body>
+</html>
