@@ -23,12 +23,12 @@ h1{font-family:'Pirata One',serif;font-weight:400;font-size:clamp(40px,11vw,54px
 <body>
 <main class="wrap">
 <h1>Mappa del Tesoro</h1>
-<p class="sub" id="sub">Sei palloncini gialli ti sorridono in giardino. Scoppiali: ogni QR che trovi dentro rivela il pezzo successivo.</p>
+<p class="sub" id="sub">Sei palloncini gialli ti sorridono in laboratorio. Scoppiali: ogni QR che trovi dentro rivela il pezzo successivo.</p>
 
 <style>
 .board{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;padding:5px;background:#1a0f07;border:3px solid #5a3a1c;border-radius:4px;box-shadow:0 14px 36px rgba(0,0,0,.6);transition:gap .8s,padding .8s}
 .board.done{gap:0;padding:0}
-.t{aspect-ratio:650/612.7;background-color:#24160b;background-image:url(giardino.jpg);background-size:200% 300%;background-repeat:no-repeat;position:relative}
+.t{aspect-ratio:650/612.7;background-color:#24160b;background-image:url(laboratorio.jpg);background-size:200% 300%;background-repeat:no-repeat;position:relative}
 .t.miss{background-image:repeating-linear-gradient(135deg,#24160b 0 12px,#2c1b0d 12px 24px)}
 .t.miss span{position:absolute;inset:0;display:grid;place-items:center;font-family:'Pirata One',serif;font-size:46px;color:#6b4a28}
 .t.new{animation:pop .9s cubic-bezier(.2,.9,.3,1.3)}
@@ -106,7 +106,7 @@ function render(fresh) {
   $('cnt').textContent = `${n} / 6`;
   $('act').style.display = done ? 'none' : '';
   $('fine').style.display = done ? 'block' : 'none';
-  $('sub').textContent = done ? 'Tutti i frammenti sono al loro posto.' : 'Sei palloncini gialli ti sorridono in giardino. Scoppiali: ogni QR che trovi dentro rivela il pezzo successivo.';
+  $('sub').textContent = done ? 'Tutti i frammenti sono al loro posto.' : 'Sei palloncini gialli ti sorridono in laboratorio. Scoppiali: ogni QR che trovi dentro rivela il pezzo successivo.';
 }
 
 function unlock(raw) {
